@@ -80,16 +80,36 @@ If putting **AI** first makes the CV overflow to three pages, keep the group ord
 
 ## Tailoring for a job offer
 
-1. Create `applications/YYYY-MM-DD-company/` (git-ignored) and copy `resume.tex` and [`ats-report.tex`](./ats-report.tex) into it.
+A low ATS score (about 40 percent MATCH) almost always means the agent handed off a lightly edited root resume after **one** keyword pass. That is a process failure. Tailoring is **keyword-first**, then **edit**, then **score**, then **re-edit**, up to **three ATS rounds**. Do not treat the ATS report as a post-mortem on a finished CV.
+
+### Mandatory pipeline (do not skip)
+
+1. Create `applications/YYYY-MM-DD-company/` (git-ignored). **`YYYY-MM-DD` must be today's real calendar date** (run `date +%Y-%m-%d` in the shell; do not reuse a date from an older application folder, chat history, or a previous agent's path). Example: if today is 3 December 2026, use `applications/2026-12-03-kraken/`, never `2026-12-01-…` unless that was the actual day the application was started. Copy `resume.tex`, [`ats-report.tex`](./ats-report.tex), and [`cover-letter.tex`](./cover-letter.tex) into it. Copy `assets/resume-photo.jpg` as `resume-photo.jpg` in that folder and point `\resumephotopath` at it. Use the same calendar date in cover-letter and ATS report date fields.
 2. Save the job description as **`job-offer.pdf`** in that folder, so the ad survives after the posting goes offline:
    - **Link:** download the page content and save it as PDF (for example, headless Chrome `--print-to-pdf`, or fetch the text and use the text method below). Keep the source URL and the download date at the top. If the page needs a login or blocks the download, ask the user to paste the text.
    - **Pasted text:** write it verbatim into `job-offer.tex` (company, job title, location, date saved, then the full ad, without rewording) and build it with `make -f ../../Makefile docker TEX=job-offer.tex CURDIR=$(pwd)`.
-3. Extract keywords from the job ad (stack, responsibilities, soft skills) and make them visible in the title, summary, bullets, and skills, but only where they are true.
-4. Apply the **leadership principles lens** below (application copies and cover letters only; leave the root `resume.tex` generic).
+3. **Extract keywords before rewriting the CV** (same groups as **ATS and HR check** step 1). Aim for roughly **25 to 40** distinct keywords from the ad. A thin list (under about 15) produces a misleading score and a weakly tailored CV.
+4. **Draft the application CV for those keywords** (Round 0 content): change the **title** to match the ad when honest, rewrite the **3-line summary**, reorder and reword **bullets**, and update **Technical Skills** and **Soft skills** so true ad terms appear as exact strings ATS can find. Bold a few of those terms sparingly. Apply the **leadership principles lens** below (application copies and cover letters only; leave the root `resume.tex` generic).
 5. Follow any per-application instruction from the user (for example, hiding a project) without changing the root resume.
-6. Add the real phone number only in the application copy. Name the final PDF `sebastien_barbier_resume.pdf`.
-7. List keywords from the ad that could not be covered honestly, so the user can decide.
-8. After the tailored CV is built and verified (PDF, page fill, PII), run the **ATS and HR check** below before handoff. Fill in `ats-report.tex` and build **`ats-report.pdf`** in the same application folder (`make -f ../../Makefile ats-report` from that folder).
+6. Add the real phone number only in the application copy. Update ongoing end dates to the current month. Name the final PDF `sebastien_barbier_resume.pdf`.
+7. Build and verify (PDF, two pages, page fill, PII). Then run the **ATS and HR check** below, including the **mandatory 3-round improvement loop**. Fill in `ats-report.tex` and build **`ats-report.pdf`** in the same application folder (`make -f ../../Makefile ats-report` from that folder).
+8. Write the **AIDA cover letter** after Round 1 keywords are known, so Desire can name honest gaps instead of inventing stack.
+9. **Handoff gate:** do not present the application as done until `\RoundOneScore` and `\RoundTwoScore` are both filled with real scores (or Round 2 note explicitly says "attempted; no further honest gains" with what was tried). A single-pass CV plus a report that lists gaps without editing the CV is incomplete work.
+
+### How to turn PARTIAL / MISSING into MATCH (honest only)
+
+Use these edits between ATS rounds. Never invent tools or employers.
+
+| Lever | What to do |
+| ----- | ---------- |
+| Title / footer | Align with the ad title when true (for example Senior Software Engineer, Lead Frontend). |
+| Summary | Put 3 to 6 of the ad's strongest true terms in the three lines. |
+| Bullets | Prefer the **ad's wording** when the fact already exists (for example "real-time streaming", "consumer-facing", "mentored"). |
+| Skills | Add exact tool names that are already true in master data but missing from the skills block. |
+| Soft skills | Mirror 2 to 3 chosen leadership themes with one line of proof each. |
+| Domain | Surface DeFi, fintech, healthcare, and so on when the ad cares and the fact is real. |
+
+If a keyword stays MISSING after you have searched `references/`, root `resume.tex`, and the facts table, leave it MISSING, put it under **Gaps to address in interview**, and state it in the cover letter Desire paragraph when it is a must-have in the ad.
 
 ## Leadership principles lens (tailored applications)
 
@@ -107,15 +127,19 @@ Use [Amazon's 16 Leadership Principles](https://www.amazon.jobs/content/en/our-w
 
 Run this workflow **whenever a tailored CV is generated from a job offer** (application copy under `applications/YYYY-MM-DD-company/`). Act as an **HR and ATS expert for the Swiss labour market**. Use the job spec (and Swiss context: permit, languages, local titles, AG/GmbH employers). **Never use em or en dashes as punctuation** in the report; use commas, colons, or full stops.
 
+This section is not optional documentation. It is the **quality loop** that raises MATCH scores. Skipping it, or filling Round 2 / Round 3 with `n/a` without attempting CV edits, is incomplete.
+
 ### 1. Extract keywords
 
-From the job spec, list all relevant terms, grouped as needed:
+From the job spec, list all relevant terms, grouped as needed. Do this **before** the final CV wording is locked:
 
 - Hard skills and tools (languages, frameworks, cloud, methods)
 - Domain and product context (industry, compliance, customer type)
 - Seniority and role scope (lead, staff, architect, ownership)
 - Soft skills and ways of working (only if stated in the ad)
 - Languages and location or permit requirements
+
+Use roughly **25 to 40** keywords. Include must-haves even when they will stay MISSING; the score must reflect the real ad, not a curated easy list.
 
 ### 2. Classify each keyword against the CV
 
@@ -135,24 +159,37 @@ In `ats-report.tex`, add one row per keyword using `\MatchRow{keyword}{notes}`, 
 - **ATS screening verdict:** pass / borderline / fail, with one short paragraph (parseability, exact terms, title alignment, length).
 - **HR check verdict:** pass / borderline / fail, with one short paragraph (Swiss expectations, clarity, permit/nationality visible if relevant, gaps, tone).
 
+**Score expectations:** after honest iteration, many well-matched roles land around **65 to 80 percent MATCH**. A first score near **40 percent** usually means the title, summary, bullets, and skills still read like the generic root resume. That is a signal to keep looping, not to hand off. Domain-mismatched ads can stay lower after three honest rounds; document why in the report.
+
 ### 4. Line manager view
 
 Add a subsection **Line manager view:** what a hiring manager will skim first (title, last roles, stack proof), and **top concerns** (missing must-haves, weak proof, seniority mismatch, domain gap). Be direct and factual, not motivational.
 
-### 5. Iterate (up to 3 rounds)
+### 5. Mandatory improvement loop (up to 3 rounds)
 
-1. Improve the tailored CV to turn PARTIAL MATCH and honest MISSING rows into MATCH (title, summary, bullets, skills only).
-2. Rebuild PDF; re-run page fill and PII checks.
-3. Re-run steps 2 to 4 and record the new match score.
+**Every application must run this loop.** Round 1 is the first scored CV after keyword-aware drafting. Rounds 2 and 3 exist to raise the MATCH percent by editing the CV, not by rewriting the report alone.
 
-**Strict rule:** never add a skill, keyword, or claim that is not backed by real facts in the **master resume data** (this file’s candidate facts table, documents in `references/`, root `resume.tex`, and existing true bullets). Do not invent employers, metrics, or tools.
+For **each** round:
 
-Stop when:
+1. Classify all keywords (step 2) and record the MATCH-only score in `\RoundOneScore`, `\RoundTwoScore`, or `\RoundThreeScore` with a short note of what changed.
+2. If PARTIAL MATCH or honest MISSING rows remain, **edit the CV** using the lever table under **Tailoring for a job offer** (title, summary, bullets, skills, soft skills, domain wording). Prefer the ad's exact terms when the underlying fact is already true.
+3. Rebuild the resume PDF; re-run `scripts/check-page-fill.sh` and `scripts/check-pii.sh`. Fix layout before scoring again.
+4. Re-run steps 2 to 4 and write the new score into the next round macro.
 
-- No further honest gains, or
-- **3 rounds** completed.
+**Minimum effort before handoff:**
 
-Keywords that remain MISSING or PARTIAL MATCH after iteration go under **Gaps to address in interview** in the template (brief bullet each: what to say with evidence from real experience, without adding them to the CV as false claims).
+- Complete **Round 1** and **Round 2** with real scores, or document in `\RoundTwoNote` that Round 2 edits were attempted and list what was tried with no honest gain.
+- Run **Round 3** when Round 2 still has PARTIAL MATCH rows that look convertible (same fact, wrong wording), or when the MATCH-only score is still under about **60 percent** and honest levers remain.
+- Setting Round 2 or Round 3 to `n/a` without an attempted CV edit is not allowed.
+
+**Strict rule:** never add a skill, keyword, or claim that is not backed by real facts in the **master resume data** (this file’s candidate facts table, documents in `references/`, root `resume.tex`, and existing true bullets). Do not invent employers, metrics, or tools. Raising the score by fabricating stack is worse than a lower honest score.
+
+Stop the loop when:
+
+- No further honest gains remain (state which MISSING rows are blocked by missing master data), or
+- **3 rounds** are completed.
+
+Keywords that remain MISSING or PARTIAL MATCH after iteration go under **Gaps to address in interview** in the template (brief bullet each: what to say with evidence from real experience, without adding them to the CV as false claims). Mirror must-have gaps in the cover letter Desire paragraph.
 
 ### 6. Save `ats-report.pdf`
 
@@ -165,6 +202,7 @@ On every run, overwrite the application copy of **`ats-report.tex`** and rebuild
 - Final **ATS** and **HR** verdicts and **Line manager view**
 - **Gaps to address in interview**
 - Optional: keywords from the ad that were deliberately not added (with reason), in notes or gaps section
+- Leadership lens names (internal) in the header or notes
 
 Do not commit application reports; they stay under git-ignored `applications/`. The root `ats-report.tex` may keep demo placeholder content for agents to copy.
 
