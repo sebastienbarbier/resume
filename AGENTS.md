@@ -217,6 +217,18 @@ Every generated cover letter must follow the **AIDA** structure below. Use the l
 | **Desire** | **Concrete proof of value** Sébastien would bring this employer, using **only real facts** from the resume (scope, systems shipped, leadership, domain). |
 | **Action** | A **clear, confident close** that asks for a conversation (interview or call). No pressure tactics or availability deadlines unless the user supplies them. |
 
+### Hourglass (sand timer): broad, specific, broad
+
+Keep AIDA as the structure. Use the hourglass to decide how far to zoom in at each step:
+
+1. **Open wide (Attention).** Name the larger problem or goal that makes the role interesting. Ground it in a concrete detail from the posting, so the opening could not be sent unchanged to another employer.
+2. **Narrow to evidence (Interest and Desire).** Use one or two relevant examples. Explain the problem, what Sébastien personally did or decided, and what that made possible. Use outcomes only when supported. Pick details that show how he works rather than repeating the CV.
+3. **Widen again (Action).** Return to the goal from the opening and connect the evidence to what Sébastien could help this team do. Close with an invitation to discuss that work. Do not introduce another career example or claim a result he has not delivered.
+
+For example, open with the need to modernise a frontend people already depend on. Narrow to the candidate's role in a specific migration and the decisions they owned. Close by connecting that experience to how the client could modernise in stages without disrupting users.
+
+The hourglass shapes the story; it does not add sections or override the one-page A4 limit.
+
 For each application, copy [`cover-letter.tex`](./cover-letter.tex) into the application folder (or edit the copy there), set the header fields, and replace the four AIDA body paragraphs. The root `cover-letter.tex` is the public demo; keep it on one page when rebuilt.
 
 ## Build and verify
